@@ -82,7 +82,8 @@ jobs:
             mkdir -p "$RES/mipmap-$density"
             convert public/icon.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
-            foreground_size=$((adaptive * 75 / 100))\n            convert public/icon.jpg -resize "${foreground_size}x${foreground_size}!" -gravity center -background "#8edecb" -extent "${adaptive}x${adaptive}" "$RES/mipmap-$density/ic_launcher_foreground.png"
+            foreground_size=$((adaptive * 75 / 100))
+            convert public/icon.jpg -resize "${foreground_size}x${foreground_size}!" -gravity center -background "#8edecb" -extent "${adaptive}x${adaptive}" "$RES/mipmap-$density/ic_launcher_foreground.png"
           done
           mkdir -p "$RES/mipmap-anydpi-v26" "$RES/values"
           cat > "$RES/values/ic_launcher_background.xml" <<'XML'
