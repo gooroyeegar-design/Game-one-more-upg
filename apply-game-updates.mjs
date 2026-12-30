@@ -98,3 +98,34 @@ colors.forEach((p,i)=>{const shirt=p[0],hair=p[1],skin=p[2];const svg='<svg xmln
 let q=r('test/movement.test.js');
 q=q.replace("test('movement speed preserves recovered base value and speed-level increment', () => {\n  assert.equal(movementTarget({ x: 1, y: 0 }, 1).x, 348);\n  assert.equal(movementTarget({ x: 1, y: 0 }, 2).x, 391.2);\n});", "test('movement upgrades stay smaller and cap at a controllable speed', () => {\n  assert.equal(movementTarget({ x: 1, y: 0 }, 1).x, 348);\n  assert.equal(movementTarget({ x: 1, y: 0 }, 2).x, 364.8);\n  assert.equal(movementTarget({ x: 1, y: 0 }, 20).x, 432);\n});\ntest('small joystick inputs inside the dead zone do not move the player', () => {\n  assert.deepEqual(movementTarget({ x: 0.04, y: 0.02 }, 1), { x: 0, y: 0 });\n});");
 w('test/movement.test.js',q);
+
+// Web-specific fixes: use a resizable viewport and keep the game playable in portrait.
+let responsiveMain = r('src/main.js');
+responsiveMain = responsiveMain.replace('Phaser.Scale.FIT', 'Phaser.Scale.RESIZE');
+responsiveMain = responsiveMain.replace(
+  'this.cameras.main.setZoom(0.75);',
+  'this.cameras.main.setZoom(window.innerWidth < window.innerHeight ? 0.58 : 0.75);\n    this.scale.on("resize", ({ width, height }) => this.cameras.main.setZoom(width < height ? 0.58 : 0.75));'
+);
+w('src/main.js', responsiveMain);
+
+let responsiveCss = r('src/style.css');
+responsiveCss += `
+@media (orientation: portrait) {
+  #game-root:after { display: none !important; }
+  #game canvas { width: 100%; height: 100%; max-width: none; max-height: none; }
+  #hud { top: max(8px, env(safe-area-inset-top)); left: 10px; width: calc(100% - 20px); gap: 6px; }
+  .order-card { gap: 7px; padding: 7px; }
+  #order-portrait { width: 52px; height: 52px; flex-basis: 52px; }
+  .order-copy { min-width: 0; }
+  .order-count { font-size: clamp(12px, 3.4vw, 16px); }
+  .order-dialogue { font-size: clamp(10px, 2.8vw, 12px); }
+  .order-items { flex-wrap: wrap; gap: 4px; }
+  .inventory-row { flex-wrap: wrap; gap: 5px; }
+  .inventory-pill, #speed-upgrade { min-height: 34px; padding: 5px 9px; font-size: 10px; }
+  #joystick { right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); transform: scale(.82); transform-origin: bottom right; }
+  #controls-hint { right: max(43px, calc(env(safe-area-inset-right) + 43px)); bottom: max(2px, env(safe-area-inset-bottom)); }
+  #action-button { left: max(14px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); min-width: 120px; min-height: 48px; }
+  #game-message { max-width: 72vw; }
+}
+`;
+w('src/style.css', responsiveCss);
