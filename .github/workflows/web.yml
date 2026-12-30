@@ -48,14 +48,10 @@ jobs:
         run: npm test
 
       - name: Build web game
-        run: npm run build
+        run: npm run build -- --base=./
 
-      - name: Fix project-site asset paths
-        run: |
-          if [ -f dist/index.html ]; then
-            sed -i 's|="/assets/|="./assets/|g; s|=''/assets/|=''./assets/|g' dist/index.html
-          fi
-          touch dist/.nojekyll
+      - name: Prepare Pages artifact
+        run: touch dist/.nojekyll
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
