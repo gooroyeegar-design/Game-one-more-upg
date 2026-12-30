@@ -27,6 +27,9 @@ jobs:
           cp -a game-source/. .
           rm -rf game-source
 
+      - name: Apply requested game updates
+        run: node apply-game-updates.mjs
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -67,6 +70,31 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Apply supplied launcher icon at all Android sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v convert >/dev/null || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          RES="android/app/src/main/res"
+          for spec in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
+            read -r density size adaptive <<< "$spec"
+            mkdir -p "$RES/mipmap-$density"
+            convert public/icon.jpg -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+            convert public/icon.jpg -resize "75%x75%" -gravity center -background none -extent "${adaptive}x${adaptive}" "$RES/mipmap-$density/ic_launcher_foreground.png"
+          done
+          mkdir -p "$RES/mipmap-anydpi-v26" "$RES/values"
+          cat > "$RES/values/ic_launcher_background.xml" <<'XML'
+          <resources><color name="ic_launcher_background">#8edecb</color></resources>
+          XML
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_background"/>
+            <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
 
       - name: Sync Capacitor assets
         run: npx cap sync android
