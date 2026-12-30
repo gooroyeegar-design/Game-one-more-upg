@@ -62,6 +62,9 @@ jobs:
       - name: Build web game
         run: npm run build
 
+      - name: Install TypeScript for Capacitor config
+        run: npm install --no-save --no-audit --no-fund typescript
+
       - name: Generate Android project
         run: npx cap add android
 
