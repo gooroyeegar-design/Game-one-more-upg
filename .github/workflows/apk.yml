@@ -63,7 +63,7 @@ jobs:
         run: npm run build
 
       - name: Install TypeScript for Capacitor config
-        run: npm install --no-save --no-audit --no-fund typescript
+        run: npm install --no-save --no-audit --no-fund typescript@5.7.3
 
       - name: Generate Android project
         run: npx cap add android
