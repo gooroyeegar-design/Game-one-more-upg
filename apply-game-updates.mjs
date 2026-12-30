@@ -5,7 +5,7 @@ h=h.replace('<main id="game-root" aria-label="One More Upgrade game">',[
 '<section id="home-screen" aria-label="Welcome to One More Upgrade">',
 '  <button id="settings-button" type="button" aria-label="Settings">⚙</button>',
 '  <div id="settings-panel" hidden><label><input id="sound-toggle" type="checkbox" checked /> Sound and music</label></div>',
-'  <header class="home-brand"><small>YOUR LITTLE STORE ADVENTURE</small><h1>One More <em>Upgrade</em></h1><p>One small shop. One big dream.</p></header>',
+'  <div class="floating-letters" aria-hidden="true">O · N · E · M · O · R · E</div>',\n'  <header class="home-brand"><small>YOUR LITTLE STORE ADVENTURE</small><h1>One More <em>Upgrade</em></h1><p>One small shop. One big dream.</p></header>',
 '  <div class="home-content"><div class="home-mascot" role="img" aria-label="Delivery girl leaning on the welcome frame"></div>',
 '    <section class="welcome-frame"><small>WELCOME, FUTURE STORE OWNER</small><h2 id="home-title">Ready to build your store?</h2><p>Let’s make this little supermarket yours.</p>',
 '      <div id="name-questionnaire" hidden><label for="player-name">What should we call you?</label><input id="player-name" maxlength="18" autocomplete="nickname" placeholder="Your name"/><button id="confirm-name" type="button">CONTINUE</button></div>',
@@ -67,7 +67,7 @@ t += [
 'soundToggle.addEventListener("change",()=>{music.muted=!soundToggle.checked;if(soundToggle.checked)music.play().catch(()=>{});});',
 'guest.addEventListener("click",()=>{guest.hidden=true;form.hidden=false;nameInput.value=localStorage.getItem(NAME_KEY)||"";nameInput.focus();});',
 'document.querySelector("#confirm-name").addEventListener("click",()=>{const n=(nameInput.value||"").trim().slice(0,18)||"Store Owner";localStorage.setItem(NAME_KEY,n);form.hidden=true;document.querySelector("#home-title").textContent="Your store is waiting!";document.querySelector("#welcome-player-name").textContent=n;confirmation.hidden=false;});',
-'document.querySelector("#start-game").addEventListener("click",()=>{home.remove();gameRoot.classList.remove("game-hidden");if(soundToggle.checked)music.play().catch(()=>{});});'
+'document.querySelector("#start-game").addEventListener("click",()=>{home.style.display="none";gameRoot.classList.remove("game-hidden");if(soundToggle.checked)music.play().catch(()=>{});});'
 ].join('\n');
 w('src/main.js',t);
 let c=r('src/style.css');
@@ -85,11 +85,11 @@ c += `
 #home-screen:after{content:'';position:absolute;inset:0;background:rgba(247,255,246,.35);pointer-events:none}
 @keyframes store-drift{to{transform:scale(1.12) translate(1%,1%)}}
 .home-brand,.home-content,.home-footer,#settings-button,#settings-panel{position:relative;z-index:2}.home-brand{text-align:center;margin:0 0 16px}.home-brand small,.welcome-frame>small{font-size:10px;font-weight:1000;letter-spacing:.15em;color:#d16c4d}.home-brand h1{margin:4px 0;font-size:clamp(30px,5vw,56px);line-height:1;color:#26765f}.home-brand h1 em{color:#f08a54;font-style:normal}.home-brand p,.welcome-frame p{margin:6px 0 14px;color:#547968;font-weight:900}.home-content{display:flex;align-items:center;justify-content:center;width:min(900px,94vw)}
-.home-mascot{width:clamp(190px,29vw,330px);height:clamp(170px,29vh,245px);flex:0 1 36%;background:url('/assets/store-world-source.png') no-repeat 0 -690px/1672px 941px;filter:drop-shadow(0 12px 12px rgba(45,103,81,.18))}
+.floating-letters{position:absolute;top:17%;left:50%;transform:translateX(-50%);z-index:1;color:rgba(255,255,255,.78);font-size:clamp(14px,2vw,22px);font-weight:1000;letter-spacing:.55em;animation:letters-float 5s ease-in-out infinite alternate;white-space:nowrap}@keyframes letters-float{to{transform:translate(-50%,-12px) rotate(-2deg);opacity:.45}}\n.home-mascot{width:260px;height:220px;flex:0 0 260px;background:url('/assets/store-world-source.png') no-repeat 0 -720px/1672px 941px;filter:drop-shadow(0 12px 12px rgba(45,103,81,.18))}
 .welcome-frame{width:min(430px,57vw);padding:clamp(18px,3vw,30px);border:4px solid white;border-radius:26px;background:rgba(255,255,245,.95);box-shadow:0 9px 0 rgba(57,133,105,.2),0 20px 45px rgba(46,99,79,.16);text-align:center}.welcome-frame h2{margin:8px 0;color:#286f59;font-size:clamp(20px,3vw,30px)}
 #name-questionnaire{display:grid;gap:8px;text-align:left;margin:12px 0}#name-questionnaire label{font-size:12px;font-weight:1000}#name-questionnaire input{min-height:44px;border:2px solid #c9e9d7;border-radius:12px;padding:8px 12px;font:inherit;color:#245e50}#play-guest,#confirm-name,#start-game{width:100%;min-height:46px;padding:10px 22px;border:0;border-radius:14px;background:linear-gradient(180deg,#75d87c,#42b965);color:white;box-shadow:0 4px 0 #2f9654;font-weight:1000;letter-spacing:.06em}#settings-button{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:46px;height:46px;border:2px solid white;border-radius:50%;background:#fffef0;color:#37775f;font-size:24px}#settings-panel{position:absolute;top:70px;right:16px;padding:12px 16px;border-radius:14px;background:#fffef4;box-shadow:0 5px 18px rgba(38,91,71,.18);font-size:13px;font-weight:900}.home-footer{margin-top:14px;color:#59816e;font-size:11px;font-weight:900;letter-spacing:.08em}
-@media(max-width:650px){.home-content{width:96vw}.home-mascot{width:36vw;flex-basis:36%;height:160px;background-size:1120px 630px;background-position:0 -462px}.welcome-frame{width:60vw;padding:15px}}
-@media(orientation:portrait){.home-content{flex-direction:column}.home-mascot{width:190px;height:135px;flex:none;background-size:900px 507px;background-position:0 -372px}.welcome-frame{width:min(390px,88vw)}}
+@media(max-width:650px){.home-content{width:96vw}.home-mascot{width:230px;flex-basis:230px;height:185px;background-size:1470px 827px;background-position:0 -633px}.welcome-frame{width:60vw;padding:15px}}
+@media(orientation:portrait){.home-content{flex-direction:column}.home-mascot{width:220px;height:150px;flex:none;background-size:1000px 563px;background-position:0 -431px}.welcome-frame{width:min(390px,88vw)}}
 `;
 w('src/style.css',c);
 const colors=[['#167d80','#3a2119','#e7c7a0'],['#e6a52e','#4a251c','#f1d0a8'],['#b58a61','#d8d8d8','#ead0aa'],['#8c69bd','#d9d9d9','#ead0aa'],['#e77c73','#5b321f','#f3d3b1'],['#236b43','#38251e','#e2b990']];
