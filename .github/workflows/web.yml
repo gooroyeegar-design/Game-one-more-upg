@@ -50,6 +50,9 @@ jobs:
       - name: Build web game
         run: npm run build -- --base=./
 
+      - name: Fix and verify web asset paths
+        run: node fix-web-build.mjs
+
       - name: Prepare Pages artifact
         run: touch dist/.nojekyll
 
